@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center text-center animate__animated animate__fadeInUp">
+        <div class="col-md-7">
+            <!-- Large Tick Icon -->
+            <div class="text-gold fs-1 mb-4"><i class="fas fa-check-circle fs-1 text-success animate__animated animate__zoomIn"></i></div>
+            
+            <span class="text-gold text-uppercase small fw-bold tracking-wider">Transaction Success</span>
+            <h1 class="display-5 text-white fw-bold my-2 font-luxury">THANK YOU FOR YOUR ORDER</h1>
+            <p class="text-muted mb-5">Your order has been simulated as placed successfully. A receipt and confirmation has been logged to your account dashboard.</p>
+            
+            <!-- Details Board -->
+            <div class="card bg-dark border-secondary p-4 p-md-5 rounded-4 text-start mb-4">
+                <h4 class="text-white fw-bold font-luxury mb-4 border-bottom border-secondary pb-3">ORDER SUMMARY</h4>
+                
+                <div class="row g-3 mb-4 small text-muted">
+                    <div class="col-sm-6">
+                        <strong class="text-white">Order Reference:</strong> #TZ-{{ order.id }}
+                    </div>
+                    <div class="col-sm-6">
+                        <strong class="text-white">Transaction Reference:</strong> {{ txn_id }}
+                    </div>
+                    <div class="col-sm-6">
+                        <strong class="text-white">Payment Method:</strong> {{ order.payment_method }}
+                    </div>
+                    <div class="col-sm-6">
+                        <strong class="text-white">Payment Status:</strong> <span class="text-success">{{ order.payment_status }}</span>
+                    </div>
+                    <div class="col-sm-12">
+                        <strong class="text-white">Delivery Location:</strong> {{ order.shipping_address }}
+                    </div>
+                </div>
+
+                <h5 class="text-white fw-semibold mb-3 font-luxury small text-uppercase">Items Curation</h5>
+                <div class="mb-4">
+                    {% for item in items %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 small">
+                            <span class="text-muted">{{ item.watch_name }} <span class="text-gold text-nowrap">x {{ item.quantity }}</span></span>
+                            <span class="text-white fw-bold">₹{{ "{:,.2f}".format(item.price_per_unit * item.quantity) }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-flex justify-content-between border-top border-secondary pt-3 mt-2 font-luxury">
+                    <span class="text-white fw-bold">Grand Total:</span>
+                    <span class="text-gold fw-bold">₹{{ "{:,.2f}".format(order.final_amount) }}</span>
+                </div>
+            </div>
+
+            <!-- Dashboard / print invoice buttons -->
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="{{ url_for('cart.invoice', order_id=order.id) }}" target="_blank" class="btn btn-outline-primary rounded-pill px-4 py-2 font-luxury">
+                    <i class="fas fa-print me-1"></i> Print Invoice
+                </a>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary rounded-pill px-4 py-2 font-luxury text-dark">
+                    Go to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

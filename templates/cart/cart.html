@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Shopping Cart - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row mb-5 animate__animated animate__fadeIn">
+        <div class="col-12">
+            <h1 class="fw-bold text-white font-luxury mb-2 text-gradient">Shopping Cart</h1>
+            <p class="text-muted small">Manage items you selected for purchase. Review sizes and quantities before checkout.</p>
+        </div>
+    </div>
+
+    {% if cart_items %}
+        <div class="row g-5">
+            <!-- Cart Table Items -->
+            <div class="col-lg-8 animate__animated animate__fadeInLeft">
+                <div class="card bg-dark border-secondary p-4 rounded-4">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-borderless align-middle mb-0">
+                            <thead>
+                                <tr class="border-bottom border-secondary text-muted small text-uppercase">
+                                    <th scope="col">Watch Details</th>
+                                    <th scope="col" class="text-center">Quantity</th>
+                                    <th scope="col" class="text-end">Subtotal</th>
+                                    <th scope="col" class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart_items %}
+                                    <tr class="border-bottom border-dark">
+                                        <td>
+                                            <div class="d-flex align-items-center py-3">
+                                                <img src="{{ item.image_url }}" alt="{{ item.name }}" class="rounded-3 border border-secondary me-3" style="width: 70px; height: 70px; object-fit: cover;">
+                                                <div>
+                                                    <span class="text-gold text-uppercase fw-semibold" style="font-size: 0.7rem;">{{ item.brand_name }}</span>
+                                                    <h6 class="text-white fw-bold mb-1 font-luxury text-truncate" style="max-width: 250px;">
+                                                        <a href="{{ url_for('store.detail', watch_id=item.id) }}" class="text-white text-decoration-none">{{ item.name }}</a>
+                                                    </h6>
+                                                    <span class="text-muted small">
+                                                        ₹{{ "{:,.2f}".format(item.final_price) }}
+                                                        {% if item.discount > 0 %}
+                                                            <span class="text-decoration-line-through text-danger ms-1" style="font-size: 0.75rem;">₹{{ "{:,.2f}".format(item.price) }}</span>
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        
+                                        <!-- Quantity Form -->
+                                        <td class="text-center">
+                                            <form action="{{ url_for('cart.update_cart', watch_id=item.id) }}" method="POST" class="d-inline-block">
+                                                <div class="input-group input-group-sm" style="width: 110px; margin: 0 auto;">
+                                                    <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="input-group-text bg-dark border-secondary text-white"><i class="fas fa-minus"></i></button>
+                                                    <input type="text" class="form-control text-center bg-dark text-white border-secondary small py-0" value="{{ item.quantity }}" readonly>
+                                                    <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="input-group-text bg-dark border-secondary text-white" {% if item.quantity >= item.stock_qty %}disabled{% endif %}><i class="fas fa-plus"></i></button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                        
+                                        <td class="text-end text-white fw-semibold">
+                                            ₹{{ "{:,.2f}".format(item.subtotal) }}
+                                        </td>
+                                        
+                                        <!-- Remove Item Form -->
+                                        <td class="text-center">
+                                            <form action="{{ url_for('cart.remove_from_cart', watch_id=item.id) }}" method="POST">
+                                                <button type="submit" class="btn btn-link text-danger p-0" title="Remove Item">
+                                                    <i class="far fa-trash-can fs-5"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Sidebar -->
+            <div class="col-lg-4 animate__animated animate__fadeInRight">
+                <div class="card bg-dark border-secondary p-4 rounded-4 sticky-lg-top" style="top: 100px;">
+                    <h4 class="text-white fw-bold font-luxury mb-4 border-bottom border-secondary pb-3">ORDER SUMMARY</h4>
+                    
+                    <!-- Coupon code applicator -->
+                    <div class="mb-4">
+                        {% if coupon_code %}
+                            <div class="bg-success-subtle border border-success p-3 rounded-3 text-success d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <span class="fw-bold small d-block">Coupon WELCOME10 Active</span>
+                                    <span class="small" style="font-size: 0.75rem;">10% Discount deducted!</span>
+                                </div>
+                                <form action="{{ url_for('cart.view_cart') }}" method="POST">
+                                    <input type="hidden" name="action" value="remove_coupon">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger border-0"><i class="fas fa-times-circle fs-5"></i></button>
+                                </form>
+                            </div>
+                        {% else %}
+                            <form action="{{ url_for('cart.view_cart') }}" method="POST" class="input-group input-group-sm">
+                                <input type="hidden" name="action" value="apply_coupon">
+                                <input type="text" name="coupon_code" class="form-control bg-dark border-secondary text-white rounded-start-pill" placeholder="Coupon Code (e.g. WELCOME10)">
+                                <button type="submit" class="btn btn-primary rounded-end-pill px-3">Apply</button>
+                            </form>
+                            <span class="text-muted small d-block mt-2" style="font-size: 0.75rem;">Use <strong class="text-gold">WELCOME10</strong> for 10% off registration promo!</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Totals board -->
+                    <div class="d-flex justify-content-between mb-2 small text-muted">
+                        <span>Items Subtotal:</span>
+                        <span class="text-white">₹{{ "{:,.2f}".format(totals.subtotal) }}</span>
+                    </div>
+                    {% if totals.discount_amount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 small text-success">
+                            <span>Discount Applied:</span>
+                            <span>-₹{{ "{:,.2f}".format(totals.discount_amount) }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mb-3 small text-muted">
+                        <span>GST Standard (18%):</span>
+                        <span class="text-white">₹{{ "{:,.2f}".format(totals.gst_amount) }}</span>
+                    </div>
+                    
+                    <hr class="border-secondary">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-white fw-bold">Grand Total:</span>
+                        <span class="text-gold fs-4 fw-bold">₹{{ "{:,.2f}".format(totals.final_amount) }}</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('cart.checkout') }}" class="btn btn-primary btn-lg rounded-pill fw-bold text-uppercase font-luxury text-dark shadow-sm">
+                            Proceed to Checkout
+                        </a>
+                        <a href="{{ url_for('store.collection') }}" class="btn btn-outline-secondary rounded-pill btn-sm text-uppercase text-white border-secondary">
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row justify-content-center py-5 animate__animated animate__fadeInUp">
+            <div class="col-md-6 text-center">
+                <i class="fas fa-shopping-bag text-gold fs-1 mb-3"></i>
+                <h3 class="text-white font-luxury">Your Shopping Cart is Empty</h3>
+                <p class="text-muted mb-4">Find your signature watch design in our premium collection and start shopping today.</p>
+                <a href="{{ url_for('store.collection') }}" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold text-uppercase font-luxury">Browse Curation</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Edit Watch - Admin - TimeZone{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card bg-dark border-secondary p-4 p-md-5 rounded-4 animate__animated animate__fadeInUp">
+                <h2 class="fw-bold text-white font-luxury mb-4 border-bottom border-secondary pb-3 text-gradient">Edit Watch Curation</h2>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% border_box %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show small mb-3" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endborder_box %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('admin.edit_watch', watch_id=watch.id) }}" method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <label for="editName" class="form-label small text-muted">Watch Model Name</label>
+                            <input type="text" name="name" class="form-control" id="editName" value="{{ watch.name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editBrand" class="form-label small text-muted">Brand</label>
+                            <select name="brand_id" class="form-select" id="editBrand" required>
+                                {% for brand in brands %}
+                                    <option value="{{ brand.id }}" {% if watch.brand_id == brand.id %}selected{% endif %}>{{ brand.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editCategory" class="form-label small text-muted">Category</label>
+                            <select name="category_id" class="form-select" id="editCategory" required>
+                                {% for cat in categories %}
+                                    <option value="{{ cat.id }}" {% if watch.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editPrice" class="form-label small text-muted">Original Price (INR)</label>
+                            <input type="number" name="price" step="0.01" class="form-control" id="editPrice" value="{{ watch.price }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editDiscount" class="form-label small text-muted">Discount (%)</label>
+                            <input type="number" name="discount" step="0.1" class="form-control" id="editDiscount" value="{{ watch.discount }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editRating" class="form-label small text-muted">Rating (1 to 5)</label>
+                            <input type="number" name="rating" step="0.1" min="1" max="5" class="form-control" id="editRating" value="{{ watch.rating }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="editStock" class="form-label small text-muted">Stock Quantity</label>
+                            <input type="number" name="stock_qty" class="form-control" id="editStock" value="{{ watch.stock_qty }}" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label for="editImgUrl" class="form-label small text-muted">Image URL</label>
+                            <input type="text" name="image_url" class="form-control" id="editImgUrl" value="{{ watch.image_url }}">
+                        </div>
+                        <div class="col-md-12">
+                            <label for="editDesc" class="form-label small text-muted">Description Specs</label>
+                            <textarea name="description" class="form-control" id="editDesc" rows="4">{{ watch.description }}</textarea>
+                        </div>
+                        
+                        <!-- Checkboxes -->
+                        <div class="col-12 mt-4 border-top border-secondary pt-3">
+                            <div class="form-check form-check-inline me-4">
+                                <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="editFeat" {% if watch.is_featured == 1 %}checked{% endif %}>
+                                <label class="form-check-label text-white small" for="editFeat">Featured Product</label>
+                            </div>
+                            <div class="form-check form-check-inline me-4">
+                                <input class="form-check-input" type="checkbox" name="is_new_arrival" value="1" id="editNew" {% if watch.is_new_arrival == 1 %}checked{% endif %}>
+                                <label class="form-check-label text-white small" for="editNew">New Arrival</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="is_best_seller" value="1" id="editBest" {% if watch.is_best_seller == 1 %}checked{% endif %}>
+                                <label class="form-check-label text-white small" for="editBest">Best Seller</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-end mt-4 pt-3 border-top border-secondary">
+                        <a href="{{ url_for('admin.watches') }}" class="btn btn-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold text-dark">Save Updates</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

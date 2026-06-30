@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-dark border-bottom border-secondary">
+    <div class="container text-center py-5">
+        <span class="text-gold text-uppercase small fw-bold tracking-widest">Get In Touch</span>
+        <h1 class="display-4 fw-bold text-white mt-2 font-luxury">CONTACT TIMEZONE</h1>
+        <p class="text-muted col-lg-6 mx-auto mt-3 fs-5">Have questions regarding a watch, custom sizing, or shipping? Drop us a line. Our support crew is standing by.</p>
+    </div>
+</section>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <!-- Contact Form -->
+        <div class="col-lg-7">
+            <div class="card bg-dark border-secondary p-4 p-md-5 rounded-4 animate__animated animate__fadeInLeft">
+                <h3 class="fw-bold text-white font-luxury mb-4">Send Us a Message</h3>
+                
+                <form action="#" method="POST" id="contactForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="contactName" placeholder="Name" required>
+                                <label for="contactName">Your Name</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-floating">
+                                <input type="email" class="form-control" id="contactEmail" placeholder="Email" required>
+                                <label for="contactEmail">Your Email</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-floating">
+                            <input type="text" class="form-control" id="contactSubject" placeholder="Subject" required>
+                            <label for="contactSubject">Subject</label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-floating">
+                            <textarea class="form-control" id="contactMessage" placeholder="Message" style="height: 150px;" required></textarea>
+                            <label for="contactMessage">Your Message</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold text-uppercase">Send Message</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Contact Details -->
+        <div class="col-lg-5">
+            <div class="d-flex flex-column gap-4 animate__animated animate__fadeInRight">
+                <div class="card bg-dark border-secondary p-4 rounded-4">
+                    <div class="d-flex">
+                        <div class="text-gold fs-3 me-3"><i class="fas fa-map-location-dot"></i></div>
+                        <div>
+                            <h5 class="text-white fw-bold font-luxury mb-2">Corporate Headquarters</h5>
+                            <p class="text-muted small mb-0">TimeZone Corporate Plaza, Sector 62, Noida, Uttar Pradesh, 201301, India</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card bg-dark border-secondary p-4 rounded-4">
+                    <div class="d-flex">
+                        <div class="text-gold fs-3 me-3"><i class="fas fa-headset"></i></div>
+                        <div>
+                            <h5 class="text-white fw-bold font-luxury mb-2">Customer Relations</h5>
+                            <p class="text-muted small mb-1">General Support: support@timezone.com</p>
+                            <p class="text-muted small mb-1">Corporate Hotline: +91 120 4567 890</p>
+                            <p class="text-muted small mb-0">Business Hours: Monday – Saturday (9:00 AM – 7:00 PM IST)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-dark border-secondary p-4 rounded-4">
+                    <h5 class="text-white fw-bold font-luxury mb-3">Follow Our Curation</h5>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="btn btn-outline-secondary text-white rounded-circle"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="btn btn-outline-secondary text-white rounded-circle"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-secondary text-white rounded-circle"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="btn btn-outline-secondary text-white rounded-circle"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add nice submit feedback for contact form
+    document.getElementById('contactForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Thank you for contacting TimeZone. Your message has been simulated as successfully sent. We will reply to your registered email shortly.');
+        this.reset();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Manage Brands - Admin - TimeZone{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row g-4">
+        <!-- Add Brand Form -->
+        <div class="col-md-5">
+            <div class="card bg-dark border-secondary p-4 p-md-5 rounded-4 animate__animated animate__fadeInLeft">
+                <h3 class="fw-bold text-white font-luxury mb-4 border-bottom border-secondary pb-3 text-gradient">Create Brand Curation</h3>
+                
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show small mb-3" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('admin.brands') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="brandName" class="form-label small text-muted">Brand Name</label>
+                        <input type="text" name="name" class="form-control" id="brandName" placeholder="e.g. Rolex" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="brandDesc" class="form-label small text-muted">Description</label>
+                        <textarea name="description" class="form-control" id="brandDesc" rows="3" placeholder="Brand history and details..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 fw-bold text-dark text-uppercase">Save Brand</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Brands List -->
+        <div class="col-md-7">
+            <div class="card bg-dark border-secondary p-4 rounded-4 animate__animated animate__fadeInRight">
+                <h3 class="fw-bold text-white font-luxury mb-4 border-bottom border-secondary pb-3">Available Brands</h3>
+                
+                <div class="table-responsive">
+                    <table class="table table-dark table-borderless align-middle mb-0 small">
+                        <thead>
+                            <tr class="border-bottom border-secondary text-muted small text-uppercase">
+                                <th scope="col">Brand Name</th>
+                                <th scope="col">Description</th>
+                                <th scope="col" class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for brand in brands %}
+                                <tr class="border-bottom border-dark">
+                                    <td class="text-white fw-bold">{{ brand.name }}</td>
+                                    <td class="text-muted" style="max-width: 250px;">{{ brand.description or 'No description provided.' }}</td>
+                                    <td class="text-center">
+                                        <form action="{{ url_for('admin.delete_brand', brand_id=brand.id) }}" method="POST" onsubmit="return confirm('Deleting this brand will remove all associated watches. Proceed?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

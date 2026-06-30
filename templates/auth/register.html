@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Register - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-lg border-0 auth-card animate__animated animate__fadeInUp">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-gradient">JOIN TIMEZONE</h2>
+                        <p class="text-muted small">Register to unlock exclusive rewards, faster checkout, and wishlist features</p>
+                    </div>
+
+                    <!-- Flash messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }} alert-dismissible fade show small" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form action="{{ url_for('auth.register') }}" method="POST" class="mt-4">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input type="text" name="name" class="form-control" id="regName" placeholder="John Doe" required>
+                                    <label for="regName">Full Name</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input type="email" name="email" class="form-control" id="regEmail" placeholder="name@example.com" required>
+                                    <label for="regEmail">Email Address</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input type="password" name="password" class="form-control" id="regPassword" placeholder="Password" required>
+                                    <label for="regPassword">Password (min 6 chars)</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-floating">
+                                    <input type="password" name="confirm_password" class="form-control" id="regConfirmPassword" placeholder="Confirm Password" required>
+                                    <label for="regConfirmPassword">Confirm Password</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <div class="form-floating">
+                                    <input type="tel" name="phone" class="form-control" id="regPhone" placeholder="Phone Number">
+                                    <label for="regPhone">Phone Number</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <div class="form-floating">
+                                    <textarea name="address" class="form-control" id="regAddress" placeholder="Address" style="height: 100px;"></textarea>
+                                    <label for="regAddress">Shipping Address</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold rounded-pill text-uppercase shadow-sm">
+                                Create Account
+                            </button>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <span class="text-muted small">Already have an account? </span>
+                            <a href="{{ url_for('auth.login') }}" class="text-primary small fw-semibold text-decoration-none hover-underline">Login here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

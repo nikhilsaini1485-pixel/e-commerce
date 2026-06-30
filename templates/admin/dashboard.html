@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <!-- Header -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-8">
+            <h1 class="fw-bold text-white font-luxury mb-2 text-gradient">Admin Command Center</h1>
+            <p class="text-muted small">Manage products, verify categories, inspect sales metrics, and modify order logs.</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <span class="badge bg-primary text-dark rounded-pill px-3 py-2 fw-bold"><i class="fas fa-user-shield me-1"></i> Admin: {{ session.get('admin_username') }}</span>
+        </div>
+    </div>
+
+    <!-- Stats Cards Row -->
+    <div class="row g-4 mb-5 animate__animated animate__fadeInUp">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card dashboard-card border-secondary p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small text-uppercase tracking-wider">Total Revenue</span>
+                        <h3 class="text-gold fw-bold mt-2 mb-0 font-luxury">₹{{ "{:,.2f}".format(stats.total_sales) }}</h3>
+                    </div>
+                    <div class="bg-dark border border-secondary text-gold rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fas fa-coins fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card dashboard-card border-secondary p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small text-uppercase tracking-wider">Total Shoppers</span>
+                        <h3 class="text-white fw-bold mt-2 mb-0 font-luxury">{{ stats.total_users }}</h3>
+                    </div>
+                    <div class="bg-dark border border-secondary text-gold rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fas fa-users fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card dashboard-card border-secondary p-4 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small text-uppercase tracking-wider">Total Orders</span>
+                        <h3 class="text-white fw-bold mt-2 mb-0 font-luxury">{{ stats.total_orders }}</h3>
+                    </div>
+                    <div class="bg-dark border border-secondary text-gold rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fas fa-shopping-cart fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card dashboard-card border-secondary p-4 h-100 {% if stats.low_stock_count > 0 %}border-warning{% endif %}">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <span class="text-muted small text-uppercase tracking-wider">Low Stock items</span>
+                        <h3 class="{% if stats.low_stock_count > 0 %}text-warning animate__animated animate__flash animate__infinite{% else %}text-white{% endif %} fw-bold mt-2 mb-0 font-luxury">
+                            {{ stats.low_stock_count }}
+                        </h3>
+                    </div>
+                    <div class="bg-dark border border-secondary text-gold rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        <i class="fas fa-exclamation-triangle fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar Navigation Shortcuts -->
+        <div class="col-lg-3 animate__animated animate__fadeInLeft">
+            <div class="card bg-dark border-secondary p-4 rounded-4 sticky-lg-top" style="top: 100px;">
+                <h5 class="text-white fw-bold font-luxury mb-4 border-bottom border-secondary pb-3">CONTROLS</h5>
+                
+                <div class="d-flex flex-column gap-2">
+                    <a href="{{ url_for('admin.watches') }}" class="btn btn-outline-primary rounded-pill text-start"><i class="fas fa-clock me-2"></i> Manage Watches</a>
+                    <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-primary rounded-pill text-start"><i class="fas fa-shipping-fast me-2"></i> Manage Orders</a>
+                    <a href="{{ url_for('admin.categories') }}" class="btn btn-outline-primary rounded-pill text-start"><i class="fas fa-tags me-2"></i> Categories</a>
+                    <a href="{{ url_for('admin.brands') }}" class="btn btn-outline-primary rounded-pill text-start"><i class="fas fa-building me-2"></i> Brands Curation</a>
+                    <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary rounded-pill text-start"><i class="fas fa-users me-2"></i> View Customers</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Workspace -->
+        <div class="col-lg-9 animate__animated animate__fadeInRight">
+            <!-- Recent Orders -->
+            <div class="card bg-dark border-secondary p-4 rounded-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="text-white fw-bold font-luxury mb-0">Recent Customer Orders</h5>
+                    <a href="{{ url_for('admin.orders') }}" class="btn btn-xs btn-outline-primary rounded-pill">View All</a>
+                </div>
+                
+                {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-borderless align-middle mb-0 small">
+                            <thead>
+                                <tr class="border-bottom border-secondary text-muted small text-uppercase">
+                                    <th scope="col">Order Ref</th>
+                                    <th scope="col">Customer</th>
+                                    <th scope="col" class="text-center">Items</th>
+                                    <th scope="col" class="text-center">Order Status</th>
+                                    <th scope="col" class="text-center">Payment Status</th>
+                                    <th scope="col" class="text-end">Final Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                    <tr class="border-bottom border-dark">
+                                        <td><span class="text-gold fw-bold">#TZ-{{ order.id }}</span></td>
+                                        <td class="text-capitalize text-white">{{ order.customer_name }}</td>
+                                        <td class="text-center text-white">{{ order.items_count }}</td>
+                                        <td class="text-center">
+                                            <span class="badge {% if order.order_status == 'Delivered' %}bg-success text-white{% elif order.order_status == 'Shipped' %}bg-info text-dark{% elif order.order_status == 'Cancelled' %}bg-danger text-white{% else %}bg-warning text-dark{% endif %} rounded-pill small">
+                                                {{ order.order_status }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="text-capitalize small {% if order.payment_status == 'Completed' %}text-success{% else %}text-warning{% endif %}">
+                                                {{ order.payment_status }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end text-gold fw-bold">₹{{ "{:,.2f}".format(order.final_amount) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0 text-center py-4">No recent orders placed.</p>
+                {% endif %}
+            </div>
+
+            <!-- Low Stock Warnings -->
+            <div class="card bg-dark border-secondary p-4 rounded-4">
+                <h5 class="text-white fw-bold font-luxury mb-4 text-warning"><i class="fas fa-exclamation-triangle me-2"></i>Inventory Low Stock Warnings</h5>
+                
+                {% if stats.low_stock_items %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-borderless align-middle mb-0 small">
+                            <thead>
+                                <tr class="border-bottom border-secondary text-muted small text-uppercase">
+                                    <th scope="col">Watch Model Name</th>
+                                    <th scope="col">Brand</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col" class="text-center">Current Stock</th>
+                                    <th scope="col" class="text-center">Update</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for watch in stats.low_stock_items %}
+                                    <tr class="border-bottom border-dark">
+                                        <td>
+                                            <div class="d-flex align-items-center py-1">
+                                                <img src="{{ watch.image_url }}" alt="{{ watch.name }}" class="rounded me-2" style="width: 35px; height: 35px; object-fit: cover;">
+                                                <span class="text-white">{{ watch.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ watch.brand_name }}</td>
+                                        <td>{{ watch.category_name }}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-danger rounded-pill px-3">{{ watch.stock_qty }} left</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <a href="{{ url_for('admin.edit_watch', watch_id=watch.id) }}" class="btn btn-xs btn-primary rounded-pill py-0 px-2 small">Update Stock</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0 text-center py-3">All watch inventory stocks are in safe levels.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

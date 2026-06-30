@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+{% block title %}TimeZone - Premium Watch Store{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-banner">
+    <div class="container">
+        <div class="row align-items-center min-vh-75 py-5">
+            <div class="col-lg-6 mb-5 mb-lg-0 animate__animated animate__fadeInLeft">
+                <span class="text-gold fw-bold text-uppercase tracking-wider small mb-3 d-inline-block">Est. 2026</span>
+                <h1 class="display-3 fw-bold text-white mb-3">Timeless Luxury,<br><span class="text-gradient">Redefined.</span></h1>
+                <p class="text-muted fs-5 mb-4 pe-lg-5">Explore our exclusive collections of legendary Swiss chronographs, high-tech smart wearables, and rugged sports companions. Experience precision crafting.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{{ url_for('store.collection') }}" class="btn btn-primary btn-lg rounded-pill px-4 py-2 font-luxury shadow">Explore Collection</a>
+                    <a href="{{ url_for('store.collection', category=4) }}" class="btn btn-outline-primary btn-lg rounded-pill px-4 py-2 font-luxury">Shop Luxury</a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center animate__animated animate__fadeInRight">
+                <div class="hero-image-wrapper">
+                    <!-- High quality watch image floating -->
+                    <img src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=700&q=80" alt="Featured Watch" class="img-fluid rounded-4 shadow-2xl border border-secondary" style="max-height: 480px; object-fit: cover;">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Circular Grid -->
+<section class="py-5 bg-dark-50">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="text-gold text-uppercase small fw-bold">Curated Selections</span>
+            <h2 class="fw-bold text-white mt-1">SHOP BY CATEGORY</h2>
+            <div class="mx-auto bg-primary" style="width: 50px; height: 2px;"></div>
+        </div>
+        
+        <div class="row justify-content-center g-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('store.collection', category=1) }}" class="category-circle-card">
+                    <div class="img-container">
+                        <img src="https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=300&q=80" alt="Men's">
+                    </div>
+                    <span class="fw-semibold small text-uppercase">Men's</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('store.collection', category=2) }}" class="category-circle-card">
+                    <div class="img-container">
+                        <img src="https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=300&q=80" alt="Women's">
+                    </div>
+                    <span class="fw-semibold small text-uppercase">Women's</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('store.collection', category=3) }}" class="category-circle-card">
+                    <div class="img-container">
+                        <img src="https://images.unsplash.com/photo-1434494878577-86c23bcb06b9?auto=format&fit=crop&w=300&q=80" alt="Smart">
+                    </div>
+                    <span class="fw-semibold small text-uppercase">Smart</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('store.collection', category=4) }}" class="category-circle-card">
+                    <div class="img-container">
+                        <img src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=300&q=80" alt="Luxury">
+                    </div>
+                    <span class="fw-semibold small text-uppercase">Luxury</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ url_for('store.collection', category=5) }}" class="category-circle-card">
+                    <div class="img-container">
+                        <img src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=300&q=80" alt="Sports">
+                    </div>
+                    <span class="fw-semibold small text-uppercase">Sports</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Watches Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="text-gold text-uppercase small fw-bold">Exclusive Highlights</span>
+                <h2 class="fw-bold text-white mt-1">FEATURED WATCHES</h2>
+            </div>
+            <a href="{{ url_for('store.collection') }}" class="btn btn-sm btn-outline-primary rounded-pill">View All</a>
+        </div>
+        
+        <div class="row g-4">
+            {% if featured_watches %}
+                {% for watch in featured_watches %}
+                    <div class="col-sm-6 col-md-4 col-lg-3">
+                        <div class="card watch-card h-100">
+                            {% if watch.discount > 0 %}
+                                <span class="watch-badge">-{{ watch.discount | int }}%</span>
+                            {% endif %}
+                            
+                            <!-- Wishlist add/remove button -->
+                            <form action="{{ url_for('store.toggle_wishlist', watch_id=watch.id) }}" method="POST">
+                                <button type="submit" class="btn wishlist-btn-card" title="Add to Wishlist">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </form>
+
+                            <div class="card-img-wrapper">
+                                <img src="{{ watch.image_url }}" class="card-img-top" alt="{{ watch.name }}">
+                            </div>
+                            <div class="card-body p-4 d-flex flex-column">
+                                <span class="text-gold text-uppercase fw-semibold" style="font-size: 0.75rem;">{{ watch.brand_name }}</span>
+                                <h5 class="card-title text-white mt-1 mb-2 font-luxury text-truncate">
+                                    <a href="{{ url_for('store.detail', watch_id=watch.id) }}" class="text-decoration-none text-white">{{ watch.name }}</a>
+                                </h5>
+                                
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="text-warning small me-2">
+                                        {% for i in range(1, 6) %}
+                                            <i class="{% if watch.rating >= i %}fas{% else %}far{% endif %} fa-star"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="text-muted small">({{ watch.rating }})</span>
+                                </div>
+
+                                <div class="mt-auto d-flex justify-content-between align-items-center">
+                                    <div>
+                                        {% if watch.discount > 0 %}
+                                            <span class="text-muted text-decoration-line-through small me-2">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                            <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price * (1 - watch.discount/100.0)) }}</span>
+                                        {% else %}
+                                            <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                        {%     endif %}
+                                    </div>
+                                    <form action="{{ url_for('cart.add_to_cart', watch_id=watch.id) }}" method="POST" class="add-to-cart-form">
+                                        <button type="submit" class="btn btn-sm btn-primary rounded-circle" title="Add to Cart" {% if watch.stock_qty <= 0 %}disabled{% endif %}>
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">No featured watches found.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Brand Promotion Banner -->
+<section class="py-5 my-5 bg-dark border-y border-secondary position-relative overflow-hidden" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=1500&q=80') no-repeat center center; background-size: cover; height: 350px;">
+    <div class="position-absolute top-50 start-50 translate-middle text-center w-75">
+        <span class="text-gold text-uppercase tracking-widest fw-bold">Signature Masterpieces</span>
+        <h2 class="display-5 text-white fw-bold mt-2 font-luxury">THE OMEGA SPEEDMASTER</h2>
+        <p class="text-muted d-none d-md-block my-3">Renowned for its precision and moon landings, find your legendary piece in our luxury curation today.</p>
+        <a href="{{ url_for('store.collection', brand=2) }}" class="btn btn-primary rounded-pill px-4 py-2 mt-3 font-luxury">Shop Omega Curation</a>
+    </div>
+</section>
+
+<!-- New Arrivals and Best Sellers Tabs -->
+<section class="py-5">
+    <div class="container">
+        <ul class="nav nav-tabs justify-content-center border-secondary mb-5" id="storeTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link nav-link-premium fs-5 active" id="new-tab" data-bs-toggle="tab" data-bs-target="#new-arrivals" type="button" role="tab" aria-controls="new-arrivals" aria-selected="true">New Arrivals</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link nav-link-premium fs-5" id="best-tab" data-bs-toggle="tab" data-bs-target="#best-sellers" type="button" role="tab" aria-controls="best-sellers" aria-selected="false">Best Sellers</button>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="storeTabsContent">
+            <!-- New Arrivals Tab -->
+            <div class="tab-pane fade show active" id="new-arrivals" role="tabpanel" aria-labelledby="new-tab">
+                <div class="row g-4">
+                    {% if new_arrivals %}
+                        {% for watch in new_arrivals %}
+                            <div class="col-sm-6 col-md-4 col-lg-3">
+                                <div class="card watch-card h-100">
+                                    {% if watch.discount > 0 %}
+                                        <span class="watch-badge">-{{ watch.discount | int }}%</span>
+                                    {% endif %}
+                                    <form action="{{ url_for('store.toggle_wishlist', watch_id=watch.id) }}" method="POST">
+                                        <button type="submit" class="btn wishlist-btn-card" title="Add to Wishlist">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                    </form>
+                                    <div class="card-img-wrapper">
+                                        <img src="{{ watch.image_url }}" class="card-img-top" alt="{{ watch.name }}">
+                                    </div>
+                                    <div class="card-body p-4 d-flex flex-column">
+                                        <span class="text-gold text-uppercase fw-semibold" style="font-size: 0.75rem;">{{ watch.brand_name }}</span>
+                                        <h5 class="card-title text-white mt-1 mb-2 font-luxury text-truncate">
+                                            <a href="{{ url_for('store.detail', watch_id=watch.id) }}" class="text-decoration-none text-white">{{ watch.name }}</a>
+                                        </h5>
+                                        
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="text-warning small me-2">
+                                                {% for i in range(1, 6) %}
+                                                    <i class="{% if watch.rating >= i %}fas{% else %}far{% endif %} fa-star"></i>
+                                                {% endfor %}
+                                            </div>
+                                            <span class="text-muted small">({{ watch.rating }})</span>
+                                        </div>
+
+                                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                                            <div>
+                                                {% if watch.discount > 0 %}
+                                                    <span class="text-muted text-decoration-line-through small me-2">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                                    <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price * (1 - watch.discount/100.0)) }}</span>
+                                                {% else %}
+                                                    <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <form action="{{ url_for('cart.add_to_cart', watch_id=watch.id) }}" method="POST">
+                                                <button type="submit" class="btn btn-sm btn-primary rounded-circle" title="Add to Cart" {% if watch.stock_qty <= 0 %}disabled{% endif %}>
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-5">
+                            <p class="text-muted">No new arrivals found.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Best Sellers Tab -->
+            <div class="tab-pane fade" id="best-sellers" role="tabpanel" aria-labelledby="best-tab">
+                <div class="row g-4">
+                    {% if best_sellers %}
+                        {% for watch in best_sellers %}
+                            <div class="col-sm-6 col-md-4 col-lg-3">
+                                <div class="card watch-card h-100">
+                                    {% if watch.discount > 0 %}
+                                        <span class="watch-badge">-{{ watch.discount | int }}%</span>
+                                    {% endif %}
+                                    <form action="{{ url_for('store.toggle_wishlist', watch_id=watch.id) }}" method="POST">
+                                        <button type="submit" class="btn wishlist-btn-card" title="Add to Wishlist">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                    </form>
+                                    <div class="card-img-wrapper">
+                                        <img src="{{ watch.image_url }}" class="card-img-top" alt="{{ watch.name }}">
+                                    </div>
+                                    <div class="card-body p-4 d-flex flex-column">
+                                        <span class="text-gold text-uppercase fw-semibold" style="font-size: 0.75rem;">{{ watch.brand_name }}</span>
+                                        <h5 class="card-title text-white mt-1 mb-2 font-luxury text-truncate">
+                                            <a href="{{ url_for('store.detail', watch_id=watch.id) }}" class="text-decoration-none text-white">{{ watch.name }}</a>
+                                        </h5>
+                                        
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="text-warning small me-2">
+                                                {% for i in range(1, 6) %}
+                                                    <i class="{% if watch.rating >= i %}fas{% else %}far{% endif %} fa-star"></i>
+                                                {% endfor %}
+                                            </div>
+                                            <span class="text-muted small">({{ watch.rating }})</span>
+                                        </div>
+
+                                        <div class="mt-auto d-flex justify-content-between align-items-center">
+                                            <div>
+                                                {% if watch.discount > 0 %}
+                                                    <span class="text-muted text-decoration-line-through small me-2">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                                    <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price * (1 - watch.discount/100.0)) }}</span>
+                                                {% else %}
+                                                    <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                                {% endif %}
+                                            </div>
+                                            <form action="{{ url_for('cart.add_to_cart', watch_id=watch.id) }}" method="POST">
+                                                <button type="submit" class="btn btn-sm btn-primary rounded-circle" title="Add to Cart" {% if watch.stock_qty <= 0 %}disabled{% endif %}>
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-5">
+                            <p class="text-muted">No best sellers found.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Testimonials -->
+<section class="py-5 bg-dark-50">
+    <div class="container py-3">
+        <div class="text-center mb-5">
+            <span class="text-gold text-uppercase small fw-bold">Client Reviews</span>
+            <h2 class="fw-bold text-white mt-1">WHAT OUR CUSTOMERS SAY</h2>
+            <div class="mx-auto bg-primary" style="width: 50px; height: 2px;"></div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <p class="text-muted small mb-4">"Purchasing my Rolex Datejust from TimeZone was an absolute pleasure. The website checkout was seamless, and the simulated checkout process made me trust their workflow. The watch arrived beautifully packaged."</p>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-secondary rounded-circle text-dark d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">AR</div>
+                        <div class="ms-3">
+                            <h6 class="text-white fw-semibold mb-0 small">Aarav Sharma</h6>
+                            <span class="text-muted small" style="font-size: 0.7rem;">Verified Buyer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <p class="text-muted small mb-4">"I bought the Apple Watch Ultra 2 here. They had the best discount online, and the delivery tracker updated me every step of the way. I'm extremely impressed with the interface design and responsive styling!"</p>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-secondary rounded-circle text-dark d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">PP</div>
+                        <div class="ms-3">
+                            <h6 class="text-white fw-semibold mb-0 small">Priya Patel</h6>
+                            <span class="text-muted small" style="font-size: 0.7rem;">Verified Buyer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <p class="text-muted small mb-4">"As a luxury watch collector, I am very picky. The details page provides accurate specs on mechanics. Seeding 50+ watches made it so easy to search and sort by price. Highly recommended training project!"</p>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-secondary rounded-circle text-dark d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">VK</div>
+                        <div class="ms-3">
+                            <h6 class="text-white fw-semibold mb-0 small">Vikram Kapoor</h6>
+                            <span class="text-muted small" style="font-size: 0.7rem;">Collector</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

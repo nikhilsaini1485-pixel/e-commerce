@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Manage Categories - Admin - TimeZone{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row g-4">
+        <!-- Add Category Form -->
+        <div class="col-md-5">
+            <div class="card bg-dark border-secondary p-4 p-md-5 rounded-4 animate__animated animate__fadeInLeft">
+                <h3 class="fw-bold text-white font-luxury mb-4 border-bottom border-secondary pb-3 text-gradient">Create Category</h3>
+                
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show small mb-3" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('admin.categories') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="catName" class="form-label small text-muted">Category Name</label>
+                        <input type="text" name="name" class="form-control" id="catName" placeholder="e.g. Vintage" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="catDesc" class="form-label small text-muted">Description</label>
+                        <textarea name="description" class="form-control" id="catDesc" rows="3" placeholder="Category definition..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill w-100 fw-bold text-dark text-uppercase">Save Category</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Categories List -->
+        <div class="col-md-7">
+            <div class="card bg-dark border-secondary p-4 rounded-4 animate__animated animate__fadeInRight">
+                <h3 class="fw-bold text-white font-luxury mb-4 border-bottom border-secondary pb-3">Available Categories</h3>
+                
+                <div class="table-responsive">
+                    <table class="table table-dark table-borderless align-middle mb-0 small">
+                        <thead>
+                            <tr class="border-bottom border-secondary text-muted small text-uppercase">
+                                <th scope="col">Category Name</th>
+                                <th scope="col">Description</th>
+                                <th scope="col" class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categories %}
+                                <tr class="border-bottom border-dark">
+                                    <td class="text-white fw-bold">{{ cat.name }}</td>
+                                    <td class="text-muted" style="max-width: 250px;">{{ cat.description or 'No description provided.' }}</td>
+                                    <td class="text-center">
+                                        <form action="{{ url_for('admin.delete_category', cat_id=cat.id) }}" method="POST" onsubmit="return confirm('Deleting this category will remove all associated watches. Proceed?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

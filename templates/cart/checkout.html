@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}Checkout - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row mb-5 animate__animated animate__fadeIn">
+        <div class="col-12">
+            <h1 class="fw-bold text-white font-luxury mb-2 text-gradient">Checkout Portal</h1>
+            <p class="text-muted small">Provide shipping coordinates and simulate payment to complete your order.</p>
+        </div>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show small mb-4" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('cart.checkout') }}" method="POST" id="checkoutForm">
+        <div class="row g-5">
+            <!-- Shipping & Billing Form -->
+            <div class="col-lg-7 animate__animated animate__fadeInLeft">
+                <div class="card bg-dark border-secondary p-4 p-md-5 rounded-4 mb-4">
+                    <h3 class="fw-bold text-white font-luxury mb-4 border-bottom border-secondary pb-3">SHIPPING ADDRESS</h3>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                <input type="text" name="name" class="form-control" id="checkName" value="{{ session.get('user_name', '') }}" placeholder="Full Name" required>
+                                <label for="checkName">Full Name</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="email" name="email" class="form-control" id="checkEmail" value="{{ session.get('user_email', '') }}" placeholder="Email Address" required>
+                                <label for="checkEmail">Email Address</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="tel" name="phone" class="form-control" id="checkPhone" placeholder="Phone Number" required>
+                                <label for="checkPhone">Phone Number</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                <textarea name="address" class="form-control" id="checkAddress" placeholder="Full Delivery Address" style="height: 120px;" required></textarea>
+                                <label for="checkAddress">Delivery Address</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Card -->
+                <div class="card bg-dark border-secondary p-4 p-md-5 rounded-4">
+                    <h3 class="fw-bold text-white font-luxury mb-4 border-bottom border-secondary pb-3">PAYMENT SIMULATION</h3>
+                    
+                    <div class="mb-4">
+                        <label class="text-white small mb-3 fw-semibold">Select Payment Gateway</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card bg-dark border-secondary p-3 rounded-3 cursor-pointer payment-option-card active" onclick="selectPayment('UPI')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" value="UPI" id="payUPI" checked>
+                                        <label class="form-check-label text-white fw-bold small" for="payUPI">
+                                            <i class="fas fa-qrcode text-gold me-2"></i> UPI (Instant GPay/PhonePe)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-dark border-secondary p-3 rounded-3 cursor-pointer payment-option-card" onclick="selectPayment('CARD')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" value="CARD" id="payCard">
+                                        <label class="form-check-label text-white fw-bold small" for="payCard">
+                                            <i class="fas fa-credit-card text-gold me-2"></i> Credit / Debit Card
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="card bg-dark border-secondary p-3 rounded-3 cursor-pointer payment-option-card" onclick="selectPayment('COD')">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="payment_method" value="COD" id="payCOD">
+                                        <label class="form-check-label text-white fw-bold small" for="payCOD">
+                                            <i class="fas fa-truck text-gold me-2"></i> Cash on Delivery (COD)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UPI Details panel -->
+                    <div id="upiPanel" class="p-3 bg-dark border border-secondary rounded-3 mb-3">
+                        <label class="text-white small mb-2 fw-semibold">Enter UPI ID</label>
+                        <input type="text" id="upiIdInput" class="form-control form-control-sm rounded-pill" placeholder="e.g. username@okaxis">
+                        <span class="text-muted d-block mt-2" style="font-size: 0.7rem;">Enter any mock UPI handle. Transaction authorization will be automated.</span>
+                    </div>
+
+                    <!-- Card Details Panel -->
+                    <div id="cardPanel" class="p-3 bg-dark border border-secondary rounded-3 mb-3 d-none">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="text-white small mb-1 fw-semibold">Card Number</label>
+                                <input type="text" class="form-control form-control-sm" placeholder="1234 5678 9101 1121" maxlength="16">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white small mb-1 fw-semibold">Expiration Date</label>
+                                <input type="text" class="form-control form-control-sm" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-white small mb-1 fw-semibold">CVV Code</label>
+                                <input type="password" class="form-control form-control-sm" placeholder="***" maxlength="3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Review Sidebar -->
+            <div class="col-lg-5 animate__animated animate__fadeInRight">
+                <div class="card bg-dark border-secondary p-4 rounded-4 sticky-lg-top" style="top: 100px;">
+                    <h4 class="text-white fw-bold font-luxury mb-4 border-bottom border-secondary pb-3">ORDER SUMMARY</h4>
+                    
+                    <div class="mb-4" style="max-height: 240px; overflow-y: auto;">
+                        {% for item in cart_items %}
+                            <div class="d-flex align-items-center mb-3">
+                                <img src="{{ item.image_url }}" alt="{{ item.name }}" class="rounded border border-secondary me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                <div class="flex-grow-1 min-w-0">
+                                    <span class="text-white d-block text-truncate small fw-medium">{{ item.name }}</span>
+                                    <span class="text-gold" style="font-size: 0.75rem;">{{ item.brand_name }} x {{ item.quantity }}</span>
+                                </div>
+                                <span class="text-white small fw-bold ms-2">₹{{ "{:,.2f}".format(item.subtotal) }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <hr class="border-secondary">
+
+                    <div class="d-flex justify-content-between mb-2 small text-muted">
+                        <span>Items Total:</span>
+                        <span class="text-white">₹{{ "{:,.2f}".format(totals.subtotal) }}</span>
+                    </div>
+                    {% if totals.discount_amount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 small text-success">
+                            <span>Discount Deductions:</span>
+                            <span>-₹{{ "{:,.2f}".format(totals.discount_amount) }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mb-3 small text-muted">
+                        <span>Standard GST (18%):</span>
+                        <span class="text-white">₹{{ "{:,.2f}".format(totals.gst_amount) }}</span>
+                    </div>
+
+                    <hr class="border-secondary">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="text-white fw-bold">Grand Total:</span>
+                        <span class="text-gold fs-4 fw-bold">₹{{ "{:,.2f}".format(totals.final_amount) }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold text-uppercase">
+                        Simulate Payment & Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectPayment(option) {
+        // Handle visual classes
+        document.querySelectorAll('.payment-option-card').forEach(function(card) {
+            card.classList.remove('active');
+        });
+        
+        let activeInput = document.querySelector(`input[value="${option}"]`);
+        activeInput.checked = true;
+        activeInput.closest('.payment-option-card').classList.add('active');
+
+        // Toggle UI panels
+        let upiPanel = document.getElementById('upiPanel');
+        let cardPanel = document.getElementById('cardPanel');
+
+        if(option === 'UPI') {
+            upiPanel.classList.remove('d-none');
+            cardPanel.classList.add('d-none');
+        } else if (option === 'CARD') {
+            upiPanel.classList.add('d-none');
+            cardPanel.classList.remove('d-none');
+        } else {
+            upiPanel.classList.add('d-none');
+            cardPanel.classList.add('d-none');
+        }
+    }
+    
+    // Simple verification check on submit
+    document.getElementById('checkoutForm')?.addEventListener('submit', function(e) {
+        let activePay = document.querySelector('input[name="payment_method"]:checked').value;
+        if(activePay === 'UPI') {
+            let upiVal = document.getElementById('upiIdInput').value.trim();
+            if(!upiVal) {
+                alert('Please enter a mock UPI ID before placing order.');
+                e.preventDefault();
+            }
+        }
+    });
+</script>
+{% endblock %}

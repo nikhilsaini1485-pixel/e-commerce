@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row mb-5 animate__animated animate__fadeIn">
+        <div class="col-12">
+            <h1 class="fw-bold text-white font-luxury mb-2 text-gradient">My Wishlist</h1>
+            <p class="text-muted small">Your personally curated selection of timepieces you are tracking.</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-gold text-decoration-none small">Home</a></li>
+                    <li class="breadcrumb-item active text-muted small" aria-current="page">Wishlist</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% if items %}
+            {% for watch in items %}
+                <div class="col-sm-6 col-md-4 col-lg-3 animate__animated animate__fadeInUp">
+                    <div class="card watch-card h-100">
+                        <!-- Wishlist Toggle (Remove) -->
+                        <form action="{{ url_for('store.toggle_wishlist', watch_id=watch.id) }}" method="POST">
+                            <button type="submit" class="btn wishlist-btn-card text-danger" title="Remove from Wishlist">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                        </form>
+
+                        <div class="card-img-wrapper">
+                            <img src="{{ watch.image_url }}" class="card-img-top" alt="{{ watch.name }}">
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column">
+                            <span class="text-gold text-uppercase fw-semibold" style="font-size: 0.75rem;">{{ watch.brand_name }}</span>
+                            <h5 class="card-title text-white mt-1 mb-2 font-luxury text-truncate">
+                                <a href="{{ url_for('store.detail', watch_id=watch.id) }}" class="text-decoration-none text-white">{{ watch.name }}</a>
+                            </h5>
+                            
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="text-warning small me-2">
+                                    {% for i in range(1, 6) %}
+                                        <i class="{% if watch.rating >= i %}fas{% else %}far{% endif %} fa-star"></i>
+                                    {% endfor %}
+                                </div>
+                                <span class="text-muted small">({{ watch.rating }})</span>
+                            </div>
+
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <div>
+                                    {% if watch.discount > 0 %}
+                                        <span class="text-muted text-decoration-line-through small me-2">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                        <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price * (1 - watch.discount/100.0)) }}</span>
+                                    {% else %}
+                                        <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <form action="{{ url_for('cart.add_to_cart', watch_id=watch.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-sm btn-primary rounded-circle" title="Add to Cart" {% if watch.stock_qty <= 0 %}disabled{% endif %}>
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="far fa-heart text-gold fs-1 mb-3"></i>
+                <h3 class="text-white font-luxury">Your Wishlist is Empty</h3>
+                <p class="text-muted col-md-5 mx-auto">Explore the TimeZone collection and save your favorite designs to track inventory and deals.</p>
+                <a href="{{ url_for('store.collection') }}" class="btn btn-primary rounded-pill mt-3 px-4">Browse Collection</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

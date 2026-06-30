@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block title %}Collection - TimeZone Premium Watch Store{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <!-- Catalog Header -->
+    <div class="row mb-5 animate__animated animate__fadeIn">
+        <div class="col-12">
+            <h1 class="fw-bold text-white font-luxury mb-2 text-gradient">TimeZone Collection</h1>
+            <p class="text-muted small">Explore our signature watches catalog, filtered to match your distinct preference.</p>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-gold text-decoration-none small">Home</a></li>
+                    <li class="breadcrumb-item active text-muted small" aria-current="page">Collection</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="card bg-dark border-secondary p-4 rounded-4 animate__animated animate__fadeInLeft sticky-lg-top" style="top: 100px; z-index: 10;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="text-white fw-bold font-luxury mb-0">FILTERS</h5>
+                    <a href="{{ url_for('store.collection') }}" class="text-gold text-decoration-none small fw-semibold">Reset All</a>
+                </div>
+
+                <form action="{{ url_for('store.collection') }}" method="GET" id="filterForm">
+                    <!-- Carry forward search if any -->
+                    {% if search_query %}
+                        <input type="hidden" name="search" value="{{ search_query }}">
+                    {% endif %}
+
+                    <!-- Categories Filter -->
+                    <div class="mb-4">
+                        <h6 class="text-white fw-semibold mb-3 text-uppercase small tracking-wider border-bottom border-secondary pb-2">Categories</h6>
+                        {% for cat in categories %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input filter-checkbox" type="radio" name="category" value="{{ cat.id }}" id="cat-{{ cat.id }}" {% if selected_category == cat.id %}checked{% endif %} onchange="this.form.submit()">
+                                <label class="form-check-label text-muted small" for="cat-{{ cat.id }}">
+                                    {{ cat.name }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Brands Filter -->
+                    <div class="mb-4">
+                        <h6 class="text-white fw-semibold mb-3 text-uppercase small tracking-wider border-bottom border-secondary pb-2">Brands</h6>
+                        {% for brand in brands %}
+                            <div class="form-check mb-2">
+                                <input class="form-check-input filter-checkbox" type="radio" name="brand" value="{{ brand.id }}" id="brand-{{ brand.id }}" {% if selected_brand == brand.id %}checked{% endif %} onchange="this.form.submit()">
+                                <label class="form-check-label text-muted small" for="brand-{{ brand.id }}">
+                                    {{ brand.name }}
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Sort Carry Forward helper -->
+                    {% if selected_sort %}
+                        <input type="hidden" name="sort" value="{{ selected_sort }}">
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div class="col-lg-9">
+            <!-- Sort and Total Toolbar -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center bg-dark border border-secondary p-3 rounded-4 mb-4 animate__animated animate__fadeInRight">
+                <span class="text-muted small">Showing <span class="text-white fw-bold">{{ watches | length }}</span> premium timepieces</span>
+                
+                <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+                    <label for="sortSelector" class="text-muted small text-nowrap mb-0">Sort By:</label>
+                    <select class="form-select form-select-sm bg-dark border-secondary text-white rounded-pill px-3" id="sortSelector" style="width: 160px;" onchange="applySort(this.value)">
+                        <option value="" {% if not selected_sort %}selected{% endif %}>Default</option>
+                        <option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="rating_desc" {% if selected_sort == 'rating_desc' %}selected{% endif %}>Highest Rated</option>
+                        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>New Arrivals</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="row g-4">
+                {% if watches %}
+                    {% for watch in watches %}
+                        <div class="col-sm-6 col-md-4 col-lg-4 animate__animated animate__fadeInUp">
+                            <div class="card watch-card h-100">
+                                {% if watch.discount > 0 %}
+                                    <span class="watch-badge">-{{ watch.discount | int }}%</span>
+                                {% endif %}
+                                
+                                <form action="{{ url_for('store.toggle_wishlist', watch_id=watch.id) }}" method="POST">
+                                    <button type="submit" class="btn wishlist-btn-card" title="Add to Wishlist">
+                                        <i class="fas fa-heart"></i>
+                                    </button>
+                                </form>
+
+                                <div class="card-img-wrapper">
+                                    <img src="{{ watch.image_url }}" class="card-img-top" alt="{{ watch.name }}">
+                                </div>
+                                <div class="card-body p-4 d-flex flex-column">
+                                    <span class="text-gold text-uppercase fw-semibold" style="font-size: 0.75rem;">{{ watch.brand_name }}</span>
+                                    <h5 class="card-title text-white mt-1 mb-2 font-luxury text-truncate">
+                                        <a href="{{ url_for('store.detail', watch_id=watch.id) }}" class="text-decoration-none text-white">{{ watch.name }}</a>
+                                    </h5>
+                                    
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="text-warning small me-2">
+                                            {% for i in range(1, 6) %}
+                                                <i class="{% if watch.rating >= i %}fas{% else %}far{% endif %} fa-star"></i>
+                                            {% endfor %}
+                                        </div>
+                                        <span class="text-muted small">({{ watch.rating }})</span>
+                                    </div>
+
+                                    <div class="mt-auto d-flex justify-content-between align-items-center">
+                                        <div>
+                                            {% if watch.discount > 0 %}
+                                                <span class="text-muted text-decoration-line-through small me-2">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                                <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price * (1 - watch.discount/100.0)) }}</span>
+                                            {% else %}
+                                                <span class="text-white fw-bold">₹{{ "{:,.2f}".format(watch.price) }}</span>
+                                            {% endif %}
+                                        </div>
+                                        <form action="{{ url_for('cart.add_to_cart', watch_id=watch.id) }}" method="POST">
+                                            <button type="submit" class="btn btn-sm btn-primary rounded-circle" title="Add to Cart" {% if watch.stock_qty <= 0 %}disabled{% endif %}>
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-search-minus text-gold fs-1 mb-3"></i>
+                        <h4 class="text-white font-luxury">No Watches Match Your Curation</h4>
+                        <p class="text-muted col-md-6 mx-auto">Try updating your filters or search terms to locate watches in our collection.</p>
+                        <a href="{{ url_for('store.collection') }}" class="btn btn-primary rounded-pill mt-3">Reset Filters</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function applySort(val) {
+        let url = new URL(window.location.href);
+        if(val) {
+            url.searchParams.set('sort', val);
+        } else {
+            url.searchParams.delete('sort');
+        }
+        window.location.href = url.toString();
+    }
+</script>
+{% endblock %}
