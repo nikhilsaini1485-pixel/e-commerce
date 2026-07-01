@@ -2,8 +2,6 @@
 
 **TimeZone** is a complete, professional, and visually stunning E-Commerce Watch Shopping Web Application built with **Python (Flask)**, **SQLite**, **HTML5**, **CSS3 (Vanilla + Animations)**, **Bootstrap 5**, and **JavaScript**.
 
-This project represents a professional-grade web application architecture suitable for B.Tech final year / summer training project presentations. It features a complete Model-View-Controller (MVC) structure, secure session management, database transaction controls, inventory stock deduction triggers, and simulated multi-gateway checkout systems.
-
 ---
 
 ## 🌟 Core Features
@@ -134,14 +132,6 @@ Open your browser and navigate to:
 ```text
 http://127.0.0.1:5000/
 ```
-
----
-
-## 🔑 Default Credentials
-
-### Admin Account
-- **Username:** `admin`
-- **Password:** `admin123`
 
 ### Test Customer Account (Create via Sign Up)
 - Or register a new account on the **Register** page to simulate the user experience.
